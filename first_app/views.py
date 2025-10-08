@@ -12,7 +12,7 @@ from django.template.loader import render_to_string
 from xhtml2pdf import pisa
 import io
 
-# Helper functions - এগুলো সবচেয়ে উপরে রাখুন
+
 def is_admin(user):
     return user.role == 'Admin'
 
@@ -25,8 +25,7 @@ def is_student(user):
 def is_teacher(user):
     return user.role == 'Teacher' or user.role == 'Admin'
 
-# Authentication Views
-@csrf_exempt
+
 def login_view(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -35,7 +34,6 @@ def login_view(request):
         
         if user is not None:
             login(request, user)
-            # Redirect based on user role
             if user.role == 'Admin':
                 return redirect('admin_dashboard')
             elif user.role == 'Exam_Committee':
@@ -53,16 +51,15 @@ def logout_view(request):
     logout(request)
     return redirect('login')
 
-# Dashboard Views
+
 @login_required
 def admin_dashboard(request):
-    # Admin dashboard statistics
     total_students = StudentDetails.objects.count()
     total_teachers = TeacherDetails.objects.count()
     total_courses = Course.objects.count()
     total_departments = Department.objects.count()
     
-    # Recent activities
+   
     recent_students = StudentDetails.objects.order_by('-created_at')[:5]
     recent_courses = Course.objects.order_by('-created_at')[:5]
     
@@ -79,14 +76,11 @@ def admin_dashboard(request):
 @login_required
 @user_passes_test(lambda user: user.role in ['Admin', 'Exam_Committee', 'Teacher'])
 def committee_dashboard(request):
-    # Get current user
     if request.user.role == 'Admin':
-        # Admin এর জন্য সব committee assignments show করুন
         committees = ExamCommittee.objects.all()
         courses = Course.objects.all()
         teacher = None
     else:
-        # Committee member/Teacher এর জন্য তাদের自己的 assignments
         teacher = get_object_or_404(TeacherDetails, user=request.user)
         committees = ExamCommittee.objects.filter(teacher=teacher)
         courses = Course.objects.filter(teacher=teacher)
@@ -107,7 +101,6 @@ def student_dashboard(request):
     cgpa = 0
     
     if request.user.role == 'Admin':
-        # Admin এর জন্য overall statistics show করুন
         total_students = StudentDetails.objects.count()
         total_courses = Course.objects.count()
         recent_results = StudentSemesterHistory.objects.select_related('student', 'course').order_by('-created_at')[:10]
@@ -117,17 +110,16 @@ def student_dashboard(request):
             'total_students': total_students,
             'total_courses': total_courses,
             'recent_results': recent_results,
-            'student': None,  # Explicitly set to None for admin
+            'student': None,  
             'cgpa': 0,
             'results': None
         }
     else:
-        # Student এর জন্য তাদের自己的 data - handle case where StudentDetails doesn't exist
         try:
             student = StudentDetails.objects.get(user=request.user)
             results = StudentSemesterHistory.objects.filter(student=student).select_related('course')
             
-            # Calculate CGPA
+           
             total_credits = 0
             total_grade_points = 0
             
@@ -145,7 +137,6 @@ def student_dashboard(request):
                 'cgpa': round(cgpa, 2),
             }
         except StudentDetails.DoesNotExist:
-            # Handle the case where StudentDetails doesn't exist
             messages.error(request, 'Student profile not found. Please contact administrator.')
             context = {
                 'is_admin': False,
@@ -164,7 +155,7 @@ def student_dashboard(request):
     
     return render(request, 'student_dashboard.html', context)
 
-# Student CRUD Operations
+
 @login_required
 @user_passes_test(lambda user: user.role in ['Admin', 'Exam_Committee'])
 def manage_students(request):
@@ -236,7 +227,6 @@ def delete_student(request, student_id):
     
     if request.method == 'POST':
         try:
-            # Delete associated user
             user = student.user
             student.delete()
             user.delete()
@@ -251,7 +241,7 @@ def delete_student(request, student_id):
         'object_type': 'Student'
     })
 
-# Teacher CRUD Operations
+
 @login_required
 @user_passes_test(is_admin)
 def manage_teachers(request):
@@ -337,7 +327,7 @@ def delete_teacher(request, teacher_id):
         'object_type': 'Teacher'
     })
 
-# Department CRUD Operations
+s
 @login_required
 @user_passes_test(is_admin)
 def manage_departments(request):
@@ -398,7 +388,7 @@ def delete_department(request, dept_id):
         'object_type': 'Department'
     })
 
-# Course CRUD Operations
+
 @login_required
 @user_passes_test(lambda user: user.role in ['Admin', 'Exam_Committee'])
 def manage_courses(request):
@@ -459,7 +449,7 @@ def delete_course(request, course_id):
         'object_type': 'Course'
     })
 
-# Job Category CRUD Operations
+
 @login_required
 @user_passes_test(is_admin)
 def manage_job_categories(request):
@@ -520,7 +510,7 @@ def delete_job_category(request, category_id):
         'object_type': 'Job Category'
     })
 
-# Faculty CRUD Operations
+
 @login_required
 @user_passes_test(is_admin)
 def manage_faculties(request):
@@ -581,7 +571,7 @@ def delete_faculty(request, faculty_id):
         'object_type': 'Faculty'
     })
 
-# Exam Committee CRUD Operations
+
 @login_required
 @user_passes_test(is_admin)
 def manage_exam_committees(request):
@@ -642,7 +632,7 @@ def delete_exam_committee(request, committee_id):
         'object_type': 'Exam Committee'
     })
 
-# Class Room CRUD Operations
+
 @login_required
 @user_passes_test(is_admin)
 def manage_classrooms(request):
@@ -703,7 +693,7 @@ def delete_classroom(request, room_id):
         'object_type': 'Class Room'
     })
 
-# Exam CRUD Operations
+
 @login_required
 @user_passes_test(is_admin)
 def manage_exams(request):
@@ -764,7 +754,7 @@ def delete_exam(request, exam_id):
         'object_type': 'Exam'
     })
 
-# Exam Schedule CRUD Operations
+
 @login_required
 @user_passes_test(is_admin)
 def manage_exam_schedules(request):
@@ -825,7 +815,7 @@ def delete_exam_schedule(request, schedule_id):
         'object_type': 'Exam Schedule'
     })
 
-# Grade Scale CRUD Operations
+
 @login_required
 @user_passes_test(is_admin)
 def manage_grade_scales(request):
@@ -886,15 +876,13 @@ def delete_grade_scale(request, scale_id):
         'object_type': 'Grade Scale'
     })
 
-# Marks Management Views
+
 @login_required
 @user_passes_test(lambda user: user.role in ['Admin', 'Exam_Committee', 'Teacher'])
 def manage_marks(request):
     if request.user.role == 'Admin':
-        # Admin এর জন্য সব courses show করুন
         courses = Course.objects.select_related('dept', 'teacher').all()
     else:
-        # Committee/Teacher এর জন্য তাদের自己的 courses
         teacher = get_object_or_404(TeacherDetails, user=request.user)
         courses = Course.objects.filter(teacher=teacher).select_related('dept')
     
@@ -922,7 +910,6 @@ def enter_marks(request, course_id):
                         year=course.year
                     )
                     
-                    # Update marks from form data
                     theory_marks.mid_1_marks = request.POST.get(f'mid1_{student.id}', 0) or 0
                     theory_marks.mid_2_marks = request.POST.get(f'mid2_{student.id}', 0) or 0
                     theory_marks.attendance_marks = request.POST.get(f'attendance_{student.id}', 0) or 0
@@ -955,10 +942,9 @@ def enter_marks(request, course_id):
             messages.error(request, f'Error saving marks: {str(e)}')
     
     else:
-        # Get students for this course's department
         students = StudentDetails.objects.filter(dept=course.dept).select_related('user')
         
-        # Prepare marks data
+       
         marks_data = []
         for student in students:
             if course.course_type == 'Theory':
@@ -991,29 +977,23 @@ def enter_marks(request, course_id):
         }
         return render(request, 'enter_marks.html', context)
 
-# Result Views
 @login_required
 @user_passes_test(lambda user: user.role in ['Admin', 'Student'])
 def view_results(request):
-    # Check if admin is viewing specific student's results
     student_id = request.GET.get('student_id')
     
     if request.user.role == 'Admin' and student_id:
-        # Admin viewing specific student's results
         student = get_object_or_404(StudentDetails, id=student_id)
         results = StudentSemesterHistory.objects.filter(student=student).select_related('course')
         is_admin_view = True
     elif request.user.role == 'Admin':
-        # Admin viewing all students list
         students = StudentDetails.objects.select_related('dept', 'user').all()
         return render(request, 'admin_view_results.html', {'students': students})
     else:
-        # Student viewing their own results
         student = get_object_or_404(StudentDetails, user=request.user)
         results = StudentSemesterHistory.objects.filter(student=student).select_related('course')
         is_admin_view = False
     
-    # Group results by semester
     semesters = {}
     for result in results:
         semester_key = f"{result.semester}-{result.year}"
@@ -1031,7 +1011,7 @@ def view_results(request):
             semesters[semester_key]['total_grade_points'] += result.grade_point * result.course.credit
             semesters[semester_key]['total_credits'] += result.course.credit
     
-    # Calculate SGPA for each semester
+   
     for semester_key in semesters:
         if semesters[semester_key]['total_credits'] > 0:
             semesters[semester_key]['sgpa'] = semesters[semester_key]['total_grade_points'] / semesters[semester_key]['total_credits']
@@ -1045,7 +1025,7 @@ def view_results(request):
     }
     return render(request, 'view_results.html', context)
 
-# API Views
+
 @login_required
 def get_students_by_dept(request, dept_id):
     students = StudentDetails.objects.filter(dept_id=dept_id)
@@ -1058,7 +1038,7 @@ def get_courses_by_dept(request, dept_id):
     data = [{'id': c.id, 'name': c.course_name} for c in courses]
     return JsonResponse(data, safe=False)
 
-# Home page
+
 def home(request):
     if request.user.is_authenticated:
         if request.user.role == 'Admin':
@@ -1072,7 +1052,7 @@ def home(request):
     
     return redirect('login')
 
-# Additional utility views
+
 @login_required
 @user_passes_test(is_admin)
 def student_detail(request, student_id):
@@ -1100,23 +1080,23 @@ def course_detail(request, course_id):
 
 
 
-# views.py - Result Management Views
+
 
 @login_required
 @user_passes_test(is_admin)
 def manage_student_results(request):
-    # শুধুমাত্র student list দেখাবে
+  
     students = StudentDetails.objects.all()
     return render(request, 'select_student_results.html', {'students': students})
 
 @login_required
 @user_passes_test(is_admin)
 def manage_student_results_view(request, student_id):
-    # নির্দিষ্ট student এর results দেখাবে
+   
     student = get_object_or_404(StudentDetails, id=student_id)
     results = StudentSemesterHistory.objects.filter(student=student)
     
-    # Group results by semester
+   
     semesters = {}
     total_credits_all = 0
     total_grade_points_all = 0
@@ -1136,21 +1116,21 @@ def manage_student_results_view(request, student_id):
             semesters[semester_key]['total_grade_points'] += result.grade_point * result.course.credit
             semesters[semester_key]['total_credits'] += result.course.credit
             
-            # For overall CGPA
+            
             total_grade_points_all += result.grade_point * result.course.credit
             total_credits_all += result.course.credit
     
-    # Calculate SGPA for each semester
+   
     for semester_key, semester_data in semesters.items():
         if semester_data['total_credits'] > 0:
             semester_data['sgpa'] = semester_data['total_grade_points'] / semester_data['total_credits']
         else:
             semester_data['sgpa'] = 0
     
-    # Calculate overall CGPA
+   
     cgpa = total_grade_points_all / total_credits_all if total_credits_all > 0 else 0
     
-    # Debug information
+  
     from first_app.models import GradeScale
     grade_scale_count = GradeScale.objects.count()
     
@@ -1161,7 +1141,7 @@ def manage_student_results_view(request, student_id):
         'total_credits': total_credits_all,
         'total_results': results.count(),
         'grade_scale_count': grade_scale_count,
-        'debug': True  # Set to False in production
+        'debug': True 
     }
     return render(request, 'manage_student_results.html', context)
 
@@ -1178,7 +1158,6 @@ def add_student_result(request, student_id):
         
         course = get_object_or_404(Course, id=course_id)
         
-        # Create or update result
         result, created = StudentSemesterHistory.objects.get_or_create(
             student=student,
             course=course,
@@ -1194,7 +1173,6 @@ def add_student_result(request, student_id):
         messages.success(request, 'Result added successfully!')
         return redirect('manage_student_results_view', student_id=student_id)
     
-    # Get available courses for student's department
     courses = Course.objects.filter(dept=student.dept)
     current_year = timezone.now().year
     
@@ -1215,7 +1193,7 @@ def edit_student_result(request, result_id):
         result.save()
         
         messages.success(request, 'Result updated successfully!')
-        # এখানে manage_student_results_view এ redirect করুন
+        
         return redirect('manage_student_results_view', student_id=result.student.id)
     
     context = {
@@ -1232,7 +1210,7 @@ def delete_student_result(request, result_id):
     if request.method == 'POST':
         result.delete()
         messages.success(request, 'Result deleted successfully!')
-        # এখানে manage_student_results_view এ redirect করুন
+       
         return redirect('manage_student_results_view', student_id=student_id)
     
     return render(request, 'confirm_delete.html', {
@@ -1252,7 +1230,7 @@ def generate_result_pdf(request, student_id, semester=None, year=None):
             student=student, semester=semester, year=year
         ).select_related('course')
         
-        # Calculate semester GPA
+       
         total_credits = 0
         total_grade_points = 0
         
@@ -1275,7 +1253,7 @@ def generate_result_pdf(request, student_id, semester=None, year=None):
     else:
         results = StudentSemesterHistory.objects.filter(student=student).select_related('course')
         
-        # Calculate CGPA
+       
         total_credits = 0
         total_grade_points = 0
         
@@ -1294,10 +1272,10 @@ def generate_result_pdf(request, student_id, semester=None, year=None):
         }
         filename = f"complete_transcript.pdf"
     
-    # Render HTML template
+   
     html_string = render_to_string('result_pdf_template.html', context)
     
-    # Create PDF
+    
     result = io.BytesIO()
     pdf = pisa.pisaDocument(io.BytesIO(html_string.encode("UTF-8")), result)
     
@@ -1309,7 +1287,7 @@ def generate_result_pdf(request, student_id, semester=None, year=None):
     return HttpResponse('Error generating PDF', status=400)
 
 
-# Semester-wise Result View
+
 @login_required
 @user_passes_test(is_admin)
 def semester_results(request, student_id, semester, year):
@@ -1320,7 +1298,7 @@ def semester_results(request, student_id, semester, year):
         year=year
     ).select_related('course')
     
-    # Calculate semester GPA
+   
     total_credits = 0
     total_grade_points = 0
     
@@ -1341,7 +1319,7 @@ def semester_results(request, student_id, semester, year):
     }
     return render(request, 'semester_results.html', context)
 
-# Course-wise Marks Detail View
+
 @login_required
 @user_passes_test(is_admin)
 def course_marks_detail(request, student_id, course_id, semester, year):
@@ -1349,7 +1327,6 @@ def course_marks_detail(request, student_id, course_id, semester, year):
     course = get_object_or_404(Course, id=course_id)
     
     try:
-        # Get marks based on course type
         if course.course_type == 'Theory':
             marks = TheoryMarks.objects.get(
                 student=student, 
@@ -1365,7 +1342,6 @@ def course_marks_detail(request, student_id, course_id, semester, year):
                 year=year
             )
     except (TheoryMarks.DoesNotExist, LabMarks.DoesNotExist):
-        # If marks don't exist, show the template with the "not found" message
         context = {
             'student': student,
             'course': course,
@@ -1384,14 +1360,13 @@ def course_marks_detail(request, student_id, course_id, semester, year):
     }
     return render(request, 'course_marks_detail.html', context)
 
-# Update Course Marks
 @login_required
 @user_passes_test(is_admin)
 def update_course_marks(request, student_id, course_id, semester, year):
     student = get_object_or_404(StudentDetails, id=student_id)
     course = get_object_or_404(Course, id=course_id)
     
-    # Get or create marks based on course type
+   
     if course.course_type == 'Theory':
         marks, created = TheoryMarks.objects.get_or_create(
             student=student,
@@ -1438,7 +1413,7 @@ def update_course_marks(request, student_id, course_id, semester, year):
             
             marks.save()
             
-            # Update or create StudentSemesterHistory with calculated grade point
+           
             grade_point = marks.calculate_grade_point()
             student_history, created = StudentSemesterHistory.objects.get_or_create(
                 student=student,
