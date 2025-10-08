@@ -4,7 +4,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils import timezone
 from datetime import date
 
-# Custom User model extending AbstractUser
+
 class User(AbstractUser):
     ROLE_CHOICES = (
         ('Admin', 'Admin'),
@@ -17,7 +17,7 @@ class User(AbstractUser):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
-    # Add these to resolve the reverse accessor clashes
+   
     groups = models.ManyToManyField(
         'auth.Group',
         verbose_name='groups',
@@ -43,7 +43,7 @@ class User(AbstractUser):
     
 
 
-# JobCategory model
+
 class JobCategory(models.Model):
     category_name = models.CharField(max_length=100)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -54,7 +54,7 @@ class JobCategory(models.Model):
     def __str__(self):
         return self.category_name
 
-# Department model
+
 class Department(models.Model):
     dept_name = models.CharField(max_length=100)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -65,7 +65,7 @@ class Department(models.Model):
     def __str__(self):
         return self.dept_name
 
-# Faculty model
+
 class Faculty(models.Model):
     fac_name = models.CharField(max_length=100)
     dept = models.ForeignKey(Department, on_delete=models.CASCADE)
@@ -77,7 +77,7 @@ class Faculty(models.Model):
     def __str__(self):
         return self.fac_name
 
-# StudentDetails model
+
 class StudentDetails(models.Model):
     MARITAL_STATUS_CHOICES = (
         ('Single', 'Single'),
@@ -121,7 +121,7 @@ class StudentDetails(models.Model):
             return min(8, max(1, years_passed * 2))
         return 1
 
-# TeacherDetails model
+
 class TeacherDetails(models.Model):
     MARITAL_STATUS_CHOICES = (
         ('Single', 'Single'),
@@ -161,7 +161,7 @@ class TeacherDetails(models.Model):
     def __str__(self):
         return self.name
 
-# Course model
+
 class Course(models.Model):
     COURSE_TYPE_CHOICES = (
         ('Theory', 'Theory'),
@@ -185,7 +185,6 @@ class Course(models.Model):
     def __str__(self):
         return f"{self.course_code} - {self.course_name}"
 
-# ExamCommittee model
 class ExamCommittee(models.Model):
     teacher = models.ForeignKey(TeacherDetails, on_delete=models.CASCADE)
     semester = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(8)])
@@ -201,7 +200,7 @@ class ExamCommittee(models.Model):
     def __str__(self):
         return f"{self.teacher.name} - {self.semester}/{self.year}"
 
-# TheoryMarks model
+
 class TheoryMarks(models.Model):
     student = models.ForeignKey(StudentDetails, on_delete=models.CASCADE)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
@@ -261,10 +260,10 @@ class TheoryMarks(models.Model):
         elif marks >= 40:
             return 2.0
         else:
-            return 0.0  # F grade
+            return 0.0  
 
 
-# LabMarks model
+
 class LabMarks(models.Model):
     student = models.ForeignKey(StudentDetails, on_delete=models.CASCADE)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
@@ -316,9 +315,9 @@ class LabMarks(models.Model):
         elif marks >= 40:
             return 2.0
         else:
-            return 0.0  # F grade
+            return 0.0 
 
-# StudentSemesterHistory model
+
 class StudentSemesterHistory(models.Model):
     student = models.ForeignKey(StudentDetails, on_delete=models.CASCADE)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
@@ -338,10 +337,8 @@ class StudentSemesterHistory(models.Model):
         return f"{self.student.name} - {self.course.course_name}"
     
     def save(self, *args, **kwargs):
-        # যদি grade_point manually set না করা থাকে, তবে marks থেকে calculate করুন
         if not self.grade_point:
             try:
-                # Theory marks থেকে grade point calculate করার চেষ্টা করুন
                 theory_marks = TheoryMarks.objects.get(
                     student=self.student,
                     course=self.course,
@@ -351,7 +348,6 @@ class StudentSemesterHistory(models.Model):
                 self.grade_point = theory_marks.calculate_grade_point()
             except TheoryMarks.DoesNotExist:
                 try:
-                    # Lab marks থেকে grade point calculate করার চেষ্টা করুন
                     lab_marks = LabMarks.objects.get(
                         student=self.student,
                         course=self.course,
@@ -364,13 +360,12 @@ class StudentSemesterHistory(models.Model):
         
         super().save(*args, **kwargs)
     
-    # models.py - StudentSemesterHistory model এ
+   
 def calculate_grade(self):
     """Calculate grade based on grade point"""
     if self.grade_point is None:
         return 'F'
     
-    # Try to get from GradeScale table
     try:
         grade_scales = GradeScale.objects.all().order_by('-grade_point')
         for scale in grade_scales:
@@ -378,10 +373,10 @@ def calculate_grade(self):
                 return scale.letter_grade
     except Exception as e:
         print(f"Error getting grade from GradeScale: {e}")
-        # Fallback to hardcoded grades
+        
         pass
     
-    # Hardcoded fallback
+
     gp = float(self.grade_point)
     if gp >= 4.0:
         return 'A+'
@@ -404,7 +399,7 @@ def calculate_grade(self):
     else:
         return 'F'
 
-# ClassRoom model
+
 class ClassRoom(models.Model):
     room_id = models.IntegerField(primary_key=True)
     building_name = models.CharField(max_length=100, blank=True, null=True)
@@ -417,7 +412,7 @@ class ClassRoom(models.Model):
     def __str__(self):
         return f"Room {self.room_id} - {self.building_name}"
 
-# Exam model
+
 class Exam(models.Model):
     EXAM_TYPE_CHOICES = (
         ('Mid', 'Mid'),
@@ -437,7 +432,6 @@ class Exam(models.Model):
     def __str__(self):
         return self.exam_name
 
-# ExamSchedule model
 class ExamSchedule(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE)
@@ -453,7 +447,7 @@ class ExamSchedule(models.Model):
     def __str__(self):
         return f"{self.course.course_name} - {self.exam.exam_name}"
 
-# Attendance model
+
 class Attendance(models.Model):
     STATUS_CHOICES = (
         ('Present', 'Present'),
@@ -474,7 +468,7 @@ class Attendance(models.Model):
     def __str__(self):
         return f"{self.student.name} - {self.course.course_name}"
 
-# GradeScale model
+
 class GradeScale(models.Model):
     minimum_mark = models.DecimalField(max_digits=5, decimal_places=2)
     maximum_mark = models.DecimalField(max_digits=5, decimal_places=2)
@@ -488,7 +482,7 @@ class GradeScale(models.Model):
     def __str__(self):
         return f"{self.letter_grade} ({self.minimum_mark}-{self.maximum_mark})"
 
-# AuditLog model
+
 class AuditLog(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     action = models.CharField(max_length=100)

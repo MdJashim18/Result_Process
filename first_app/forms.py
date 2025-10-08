@@ -2,7 +2,7 @@ from django import forms
 from .models import *
 from django.contrib.auth.hashers import make_password
 
-# Student Form
+
 class StudentForm(forms.ModelForm):
     class Meta:
         model = StudentDetails
@@ -16,11 +16,9 @@ class StudentForm(forms.ModelForm):
     def clean_registration(self):
         registration = self.cleaned_data.get('registration')
         if self.instance and self.instance.pk:
-            # For update, exclude current instance
             if StudentDetails.objects.filter(registration=registration).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('A student with this registration number already exists')
         else:
-            # For create
             if StudentDetails.objects.filter(registration=registration).exists():
                 raise forms.ValidationError('A student with this registration number already exists')
         return registration
@@ -35,7 +33,7 @@ class StudentForm(forms.ModelForm):
                 raise forms.ValidationError('A student with this email already exists')
         return email
 
-# Course Form
+
 class CourseForm(forms.ModelForm):
     class Meta:
         model = Course
@@ -46,7 +44,7 @@ class CourseForm(forms.ModelForm):
             'semester': forms.NumberInput(attrs={'min': 1, 'max': 8}),
         }
 
-# Teacher Form
+
 class TeacherForm(forms.ModelForm):
     class Meta:
         model = TeacherDetails
@@ -88,37 +86,37 @@ class TeacherForm(forms.ModelForm):
                     raise forms.ValidationError('A teacher with this national ID already exists')
         return national_id
 
-# Department Form
+
 class DepartmentForm(forms.ModelForm):
     class Meta:
         model = Department
         fields = ['dept_name']
 
-# Job Category Form
+
 class JobCategoryForm(forms.ModelForm):
     class Meta:
         model = JobCategory
         fields = ['category_name']
 
-# Faculty Form
+
 class FacultyForm(forms.ModelForm):
     class Meta:
         model = Faculty
         fields = ['fac_name', 'dept']
 
-# Exam Committee Form
+
 class ExamCommitteeForm(forms.ModelForm):
     class Meta:
         model = ExamCommittee
         fields = ['teacher', 'semester', 'year', 'dept']
 
-# Class Room Form
+
 class ClassRoomForm(forms.ModelForm):
     class Meta:
         model = ClassRoom
         fields = ['room_id', 'building_name', 'capacity']
 
-# Exam Form
+
 class ExamForm(forms.ModelForm):
     class Meta:
         model = Exam
@@ -127,7 +125,7 @@ class ExamForm(forms.ModelForm):
             'exam_date': forms.DateInput(attrs={'type': 'date'}),
         }
 
-# Exam Schedule Form
+
 class ExamScheduleForm(forms.ModelForm):
     class Meta:
         model = ExamSchedule
@@ -138,7 +136,7 @@ class ExamScheduleForm(forms.ModelForm):
             'exam_date': forms.DateInput(attrs={'type': 'date'}),
         }
 
-# Grade Scale Form
+
 class GradeScaleForm(forms.ModelForm):
     class Meta:
         model = GradeScale
