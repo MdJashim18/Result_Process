@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if marks %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Marks Details - {{ course.course_code }}</h2>
+    <div>
+        <a href="{% url 'semester_results' student.id semester year %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Semester
+        </a>
+        <a href="{% url 'update_course_marks' student.id course.id semester year %}" class="btn btn-primary">
+            <i class="fas fa-edit me-2"></i>Update Marks
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title">Course Information</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>Course Code:</strong> {{ course.course_code }}
+            </div>
+            <div class="col-md-3">
+                <strong>Course Name:</strong> {{ course.course_name }}
+            </div>
+            <div class="col-md-2">
+                <strong>Credit:</strong> {{ course.credit }}
+            </div>
+            <div class="col-md-2">
+                <strong>Type:</strong> 
+                <span class="badge bg-{% if course.course_type == 'Theory' %}primary{% else %}info{% endif %}">
+                    {{ course.course_type }}
+                </span>
+            </div>
+            <div class="col-md-2">
+                <strong>Semester:</strong> {{ semester }}/{{ year }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title">Marks Breakdown</h5>
+    </div>
+    <div class="card-body">
+        {% if course.course_type == 'Theory' %}
+        <div class="row">
+            <div class="col-md-8">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Component</th>
+                                <th>Marks</th>
+                                <th>Weightage</th>
+                                <th>Weighted Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Mid 1</td>
+                                <td>{{ marks.mid_1_marks }}</td>
+                                <td>10%</td>
+                                <td>{{ marks.mid_1_marks|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Mid 2</td>
+                                <td>{{ marks.mid_2_marks }}</td>
+                                <td>10%</td>
+                                <td>{{ marks.mid_2_marks|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Attendance</td>
+                                <td>{{ marks.attendance_marks }}</td>
+                                <td>10%</td>
+                                <td>{{ marks.attendance_marks|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Viva/Quiz</td>
+                                <td>{{ marks.viva_quiz_marks }}</td>
+                                <td>10%</td>
+                                <td>{{ marks.viva_quiz_marks|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Evaluation 1</td>
+                                <td>{{ marks.first_evaluation }}</td>
+                                <td>20%</td>
+                                <td>{{ marks.first_evaluation|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Evaluation 2</td>
+                                <td>{{ marks.second_evaluation }}</td>
+                                <td>20%</td>
+                                <td>{{ marks.second_evaluation|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Evaluation 3</td>
+                                <td>{{ marks.third_evaluation }}</td>
+                                <td>20%</td>
+                                <td>{{ marks.third_evaluation|floatformat:2 }}</td>
+                            </tr>
+                            <tr class="table-primary">
+                                <td><strong>Total</strong></td>
+                                <td><strong>{{ marks.calculate_total_marks }}</strong></td>
+                                <td><strong>100%</strong></td>
+                                <td><strong>{{ marks.calculate_total_marks }}</strong></td>
+                            </tr>
+                            <tr class="table-info">
+                                <td><strong>Grade Point</strong></td>
+                                <td colspan="3"><strong>{{ marks.calculate_grade_point }}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="row">
+            <div class="col-md-8">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Component</th>
+                                <th>Marks</th>
+                                <th>Weightage</th>
+                                <th>Weighted Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Attendance</td>
+                                <td>{{ marks.attendance_marks }}</td>
+                                <td>20%</td>
+                                <td>{{ marks.attendance_marks|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Viva/Quiz</td>
+                                <td>{{ marks.viva_quiz_marks }}</td>
+                                <td>30%</td>
+                                <td>{{ marks.viva_quiz_marks|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Reports</td>
+                                <td>{{ marks.reports_marks }}</td>
+                                <td>50%</td>
+                                <td>{{ marks.reports_marks|floatformat:2 }}</td>
+                            </tr>
+                            <tr class="table-primary">
+                                <td><strong>Total</strong></td>
+                                <td><strong>{{ marks.calculate_total_marks }}</strong></td>
+                                <td><strong>100%</strong></td>
+                                <td><strong>{{ marks.calculate_total_marks }}</strong></td>
+                            </tr>
+                            <tr class="table-info">
+                                <td><strong>Grade Point</strong></td>
+                                <td colspan="3"><strong>{{ marks.calculate_grade_point }}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    <h4>Marks Not Found</h4>
+    <p>No marks record found for {{ course.course_name }} in semester {{ semester }}/{{ year }}.</p>
+    <a href="{% url 'update_course_marks' student.id course.id semester year %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Add Marks
+    </a>
+    <a href="{% url 'semester_results' student.id semester year %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Semester
+    </a>
+</div>
+{% endif %}
+{% endblock %}

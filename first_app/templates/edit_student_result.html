@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Edit Result</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Student</label>
+                        <input type="text" class="form-control" value="{{ result.student.name }}" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Course</label>
+                        <input type="text" class="form-control" value="{{ result.course.course_name }}" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Semester</label>
+                        <input type="text" class="form-control" value="Semester {{ result.semester }} - {{ result.year }}" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="grade_point" class="form-label">Grade Point</label>
+                        <input type="number" name="grade_point" id="grade_point" class="form-control" 
+                               value="{{ result.grade_point|floatformat:2 }}" min="0" max="4" step="0.01" required>
+                        <div class="form-text">Current Grade: {{ result.calculate_grade }}</div>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Update Result
+                        </button>
+                        <a href="{% url 'manage_student_results_view' result.student.id %}" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

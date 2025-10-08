@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Manage Marks</h2>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">My Courses</h5>
+            </div>
+            <div class="card-body">
+                {% if courses %}
+                <div class="row">
+                    {% for course in courses %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ course.course_name }}</h5>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        {{ course.course_type }} • {{ course.credit }} Credits<br>
+                                        Semester: {{ course.semester }}, Year: {{ course.year }}<br>
+                                        Department: {{ course.dept.dept_name }}
+                                    </small>
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{% url 'enter_marks' course.id %}" class="btn btn-primary btn-sm w-100">
+                                    <i class="fas fa-edit me-2"></i>Enter Marks
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No courses assigned to you.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

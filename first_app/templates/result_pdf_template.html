@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result PDF - {{ student.name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+        }
+        .student-info {
+            margin-bottom: 20px;
+        }
+        .student-info table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .student-info td {
+            padding: 5px;
+            border: 1px solid #ddd;
+        }
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .result-table th, .result-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .result-table th {
+            background-color: #f2f2f2;
+        }
+        .summary {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>University Result Transcript</h1>
+        <h2>Academic Results</h2>
+    </div>
+
+    <div class="student-info">
+        <table>
+            <tr>
+                <td><strong>Student Name:</strong></td>
+                <td>{{ student.name }}</td>
+                <td><strong>Registration No:</strong></td>
+                <td>{{ student.registration }}</td>
+            </tr>
+            <tr>
+                <td><strong>Department:</strong></td>
+                <td>{{ student.dept.dept_name }}</td>
+                <td><strong>Current Semester:</strong></td>
+                <td>{{ student.get_current_semester }}</td>
+            </tr>
+            {% if semester and year %}
+            <tr>
+                <td><strong>Semester:</strong></td>
+                <td>{{ semester }}</td>
+                <td><strong>Year:</strong></td>
+                <td>{{ year }}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+
+    <table class="result-table">
+        <thead>
+            <tr>
+                <th>Course Code</th>
+                <th>Course Name</th>
+                <th>Credit</th>
+                <th>Type</th>
+                <th>Grade Point</th>
+                <th>Letter Grade</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in results %}
+            <tr>
+                <td>{{ result.course.course_code }}</td>
+                <td>{{ result.course.course_name }}</td>
+                <td>{{ result.course.credit }}</td>
+                <td>{{ result.course.course_type }}</td>
+                <td>{{ result.grade_point|floatformat:2 }}</td>
+                <td>{{ result.calculate_grade }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center;">No results found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="summary">
+        {% if semester and year %}
+        <p>Semester GPA: {{ sgpa|floatformat:2 }}</p>
+        {% else %}
+        <p>CGPA: {{ cgpa|floatformat:2 }}</p>
+        {% endif %}
+        <p>Total Credits Completed: {{ total_credits }}</p>
+    </div>
+
+    <div class="footer">
+        <p>Generated on: {% now "F j, Y, g:i a" %}</p>
+        <p>Official Transcript - University Management System</p>
+    </div>
+</body>
+</html>

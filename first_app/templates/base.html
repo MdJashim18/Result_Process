@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Result Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-bg: #2c3e50;
+            --sidebar-width: 250px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7f9;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--dark-bg) 0%, #34495e 100%);
+            border-right: 1px solid #dee2e6;
+            width: var(--sidebar-width);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+        
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 0.8rem 1rem;
+            margin: 0.2rem 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar .nav-link:hover {
+            background-color: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link.active {
+            background-color: var(--secondary-color);
+            color: white;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+        }
+        
+        .sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, var(--primary-color) 0%, #34495e 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.8rem 1rem;
+        }
+        
+        .navbar-brand {
+            color: #ecf0f1 !important;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar-text {
+            color: #bdc3c7 !important;
+            display: flex;
+            align-items: center;
+        }
+        
+        .dashboard-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(90deg, var(--primary-color) 0%, #34495e 100%);
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--secondary-color) 0%, #2980b9 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #2980b9 0%, #1c6ea4 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(41, 128, 185, 0.3);
+        }
+        
+        .logo-container {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 1rem;
+        }
+        
+        .logo-text {
+            color: #ecf0f1;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 0;
+        }
+        
+        .logo-subtext {
+            color: #bdc3c7;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 0.3rem;
+            margin-bottom: 0;
+        }
+        
+        .user-info {
+            padding: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: auto;
+        }
+        
+        .user-name {
+            color: #ecf0f1;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+        
+        .user-role {
+            color: #bdc3c7;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+        
+        .content {
+            padding: 1.5rem;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                overflow: hidden;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .main-content.sidebar-open {
+                margin-left: 60px;
+            }
+            
+            .sidebar .nav-link span {
+                display: none;
+            }
+            
+            .sidebar .nav-link i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+            
+            .logo-text, .logo-subtext {
+                display: none;
+            }
+            
+            .navbar-brand span {
+                display: none;
+            }
+        }
+        
+        /* Animation for page content */
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        /* Badge styling */
+        .badge {
+            font-weight: 500;
+            padding: 0.4em 0.6em;
+            border-radius: 6px;
+        }
+        
+        /* Table styling */
+        .table th {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        /* Form styling */
+        .form-control:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+        
+        /* Custom utilities */
+        .text-gradient {
+            background: linear-gradient(90deg, var(--secondary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="sidebar d-none d-md-block p-0 d-flex flex-column" id="sidebar">
+                <div class="logo-container">
+                    <div class="logo-text">URMS</div>
+                    <div class="logo-subtext">University System</div>
+                </div>
+                
+                <ul class="nav flex-column flex-grow-1">
+                    <!-- Admin Menu -->
+                    {% if user.role == 'Admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'committee_dashboard' %}active{% endif %}" href="{% url 'committee_dashboard' %}">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                <span>Committee Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}" href="{% url 'student_dashboard' %}">
+                                <i class="fas fa-user-graduate"></i>
+                                <span>Student Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'manage_students' or request.resolver_match.url_name == 'add_student' %}active{% endif %}" href="{% url 'manage_students' %}">
+                                <i class="fas fa-users"></i>
+                                <span>Manage Students</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'manage_courses' or request.resolver_match.url_name == 'add_course' %}active{% endif %}" href="{% url 'manage_courses' %}">
+                                <i class="fas fa-book"></i>
+                                <span>Manage Courses</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'manage_marks' %}active{% endif %}" href="{% url 'manage_marks' %}">
+                                <i class="fas fa-edit"></i>
+                                <span>Manage Marks</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/" target="_blank">
+                                <i class="fas fa-cog"></i>
+                                <span>Django Admin</span>
+                            </a>
+                        </li>
+                    
+                    <!-- Exam Committee Menu -->
+                    {% elif user.role == 'Exam_Committee' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'committee_dashboard' %}active{% endif %}" href="{% url 'committee_dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'manage_marks' %}active{% endif %}" href="{% url 'manage_marks' %}">
+                                <i class="fas fa-edit"></i>
+                                <span>Manage Marks</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>Reports</span>
+                            </a>
+                        </li>
+                    
+                    <!-- Student Menu -->
+                    {% elif user.role == 'Student' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}" href="{% url 'student_dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'view_results' %}active{% endif %}" href="{% url 'view_results' %}">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>Results</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-user"></i>
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    
+                    <!-- Common Menu Items -->
+                    <li class="nav-item mt-auto">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-question-circle"></i>
+                            <span>Help & Support</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="user-info">
+                    <div class="user-name">{{ user.username }}</div>
+                    <div class="user-role">{{ user.get_role_display }}</div>
+                </div>
+            </div>
+
+            <!-- Main content -->
+            <div class="main-content" id="mainContent">
+                <!-- Navigation bar -->
+                <nav class="navbar navbar-expand-lg navbar-dark">
+                    <div class="container-fluid">
+                        <button class="navbar-toggler d-md-none" type="button" id="sidebarToggle">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        
+                        <span class="navbar-brand ms-2">
+                            <i class="fas fa-graduation-cap me-2"></i>
+                            <span>University Result Management System</span>
+                        </span>
+                        
+                        <div class="d-flex align-items-center">
+                            <span class="navbar-text me-3 d-none d-md-block">
+                                <i class="fas fa-user-shield me-1"></i>
+                                Role: {{ user.get_role_display }}
+                            </span>
+                            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Content -->
+                <div class="content">
+                    {% block content %}
+                    {% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const isMobile = window.innerWidth < 768;
+            
+            // Toggle sidebar on mobile
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('show');
+                    mainContent.classList.toggle('sidebar-open');
+                    
+                    if (sidebar.classList.contains('show')) {
+                        sidebar.style.transform = 'translateX(0)';
+                    } else {
+                        sidebar.style.transform = 'translateX(-100%)';
+                    }
+                });
+            }
+            
+            // Add active class to current page link
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const linkPath = link.getAttribute('href');
+                if (linkPath && (currentPath === linkPath || currentPath.startsWith(linkPath))) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Auto-hide sidebar on mobile after clicking a link
+            if (isMobile) {
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', function() {
+                        sidebar.classList.remove('show');
+                        mainContent.classList.remove('sidebar-open');
+                        sidebar.style.transform = 'translateX(-100%)';
+                    });
+                });
+            }
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 768) {
+                    sidebar.style.transform = 'translateX(0)';
+                    sidebar.classList.remove('show');
+                    mainContent.classList.remove('sidebar-open');
+                } else {
+                    sidebar.style.transform = 'translateX(-100%)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

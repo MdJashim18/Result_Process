@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Update Marks - {{ course.course_code }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Student: {{ student.name }}</label>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Course: {{ course.course_name }} ({{ course.course_type }})</label>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Semester: {{ semester }}/{{ year }}</label>
+                    </div>
+                    
+                    <hr>
+                    
+                    {% if course.course_type == 'Theory' %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="mid_1_marks" class="form-label">Mid 1 Marks (10%)</label>
+                                <input type="number" name="mid_1_marks" id="mid_1_marks" 
+                                       class="form-control" value="{{ marks.mid_1_marks }}" 
+                                       min="0" max="10" step="0.01">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="mid_2_marks" class="form-label">Mid 2 Marks (10%)</label>
+                                <input type="number" name="mid_2_marks" id="mid_2_marks" 
+                                       class="form-control" value="{{ marks.mid_2_marks }}" 
+                                       min="0" max="10" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="attendance_marks" class="form-label">Attendance Marks (10%)</label>
+                                <input type="number" name="attendance_marks" id="attendance_marks" 
+                                       class="form-control" value="{{ marks.attendance_marks }}" 
+                                       min="0" max="10" step="0.01">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="viva_quiz_marks" class="form-label">Viva/Quiz Marks (10%)</label>
+                                <input type="number" name="viva_quiz_marks" id="viva_quiz_marks" 
+                                       class="form-control" value="{{ marks.viva_quiz_marks }}" 
+                                       min="0" max="10" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="first_evaluation" class="form-label">Evaluation 1 (20%)</label>
+                                <input type="number" name="first_evaluation" id="first_evaluation" 
+                                       class="form-control" value="{{ marks.first_evaluation }}" 
+                                       min="0" max="20" step="0.01">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="second_evaluation" class="form-label">Evaluation 2 (20%)</label>
+                                <input type="number" name="second_evaluation" id="second_evaluation" 
+                                       class="form-control" value="{{ marks.second_evaluation }}" 
+                                       min="0" max="20" step="0.01">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="third_evaluation" class="form-label">Evaluation 3 (20%)</label>
+                                <input type="number" name="third_evaluation" id="third_evaluation" 
+                                       class="form-control" value="{{ marks.third_evaluation }}" 
+                                       min="0" max="20" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% else %}
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="attendance_marks" class="form-label">Attendance Marks (20%)</label>
+                                <input type="number" name="attendance_marks" id="attendance_marks" 
+                                       class="form-control" value="{{ marks.attendance_marks }}" 
+                                       min="0" max="20" step="0.01">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="viva_quiz_marks" class="form-label">Viva/Quiz Marks (30%)</label>
+                                <input type="number" name="viva_quiz_marks" id="viva_quiz_marks" 
+                                       class="form-control" value="{{ marks.viva_quiz_marks }}" 
+                                       min="0" max="30" step="0.01">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="reports_marks" class="form-label">Reports Marks (60%)</label>
+                                <input type="number" name="reports_marks" id="reports_marks" 
+                                       class="form-control" value="{{ marks.reports_marks }}" 
+                                       min="0" max="50" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="form-group text-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Update Marks
+                        </button>
+                        <a href="{% url 'course_marks_detail' student.id course.id semester year %}" 
+                           class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

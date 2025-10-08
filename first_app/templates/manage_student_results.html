@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Result Management - {{ student.name }}</h2>
+    <div>
+        <a href="{% url 'add_student_result' student.id %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add New Result
+        </a>
+        <a href="{% url 'generate_result_pdf' student.id %}" class="btn btn-info">
+            <i class="fas fa-download me-2"></i>Download PDF
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title">Student Information</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>Name:</strong> {{ student.name }}
+            </div>
+            <div class="col-md-3">
+                <strong>Registration:</strong> {{ student.registration }}
+            </div>
+            <div class="col-md-3">
+                <strong>Department:</strong> {{ student.dept.dept_name }}
+            </div>
+            <div class="col-md-3">
+                <strong>Current Semester:</strong> {{ student.get_current_semester }}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for semester_key, semester_data in semesters.items %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <a href="{% url 'semester_results' student.id semester_data.semester semester_data.year %}"
+                class="text-decoration-none">
+                Semester {{ semester_data.semester }} - {{ semester_data.year }}
+            </a>
+        </h5>
+        <div>
+            <span class="badge bg-success me-2">CGPA: {{ semester_data.sgpa|floatformat:2 }}</span>
+            <span class="badge bg-info">Credits: {{ semester_data.total_credits }}</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Credit</th>
+                        <th>Type</th>
+                        <th>Grade Point</th>
+                        <th>Letter Grade</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in semester_data.results %}
+                    <tr>
+                        <td>{{ result.course.course_code }}</td>
+                        <td>{{ result.course.course_name }}</td>
+                        <td>{{ result.course.credit }}</td>
+                        <td>
+                            <span class="badge bg-{% if result.course.course_type == 'Theory' %}primary{% else %}info{% endif %}">
+                                {{ result.course.course_type }}
+                            </span>
+                        </td>
+                        <td>{{ result.grade_point|floatformat:2 }}</td>
+                        <td>
+                            <!-- Temporary Hardcoded Grade Display -->
+                            {% with gp=result.grade_point|floatformat:2 %}
+                            {% if result.grade_point >= 4.0 %}
+                                <span class="badge bg-success" title="Grade Point: {{ gp }}">A+</span>
+                            {% elif result.grade_point >= 3.75 %}
+                                <span class="badge bg-success" title="Grade Point: {{ gp }}">A</span>
+                            {% elif result.grade_point >= 3.50 %}
+                                <span class="badge bg-success" title="Grade Point: {{ gp }}">A-</span>
+                            {% elif result.grade_point >= 3.25 %}
+                                <span class="badge bg-warning" title="Grade Point: {{ gp }}">B+</span>
+                            {% elif result.grade_point >= 3.00 %}
+                                <span class="badge bg-warning" title="Grade Point: {{ gp }}">B</span>
+                            {% elif result.grade_point >= 2.75 %}
+                                <span class="badge bg-warning" title="Grade Point: {{ gp }}">B-</span>
+                            {% elif result.grade_point >= 2.50 %}
+                                <span class="badge bg-info" title="Grade Point: {{ gp }}">C+</span>
+                            {% elif result.grade_point >= 2.25 %}
+                                <span class="badge bg-info" title="Grade Point: {{ gp }}">C</span>
+                            {% elif result.grade_point >= 2.00 %}
+                                <span class="badge bg-info" title="Grade Point: {{ gp }}">D</span>
+                            {% else %}
+                                <span class="badge bg-danger" title="Grade Point: {{ gp }}">F</span>
+                            {% endif %}
+                            <small class="text-muted">(GP: {{ gp }})</small>
+                            {% endwith %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'course_marks_detail' student.id result.course.id semester_data.semester semester_data.year %}"
+                                    class="btn btn-sm btn-info" title="View Marks Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'edit_student_result' result.id %}" class="btn btn-sm btn-warning"
+                                    title="Edit Grade">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'delete_student_result' result.id %}" class="btn btn-sm btn-danger"
+                                    title="Delete Result">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">No results found for this semester</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-primary">
+                        <td colspan="2"><strong>Semester Summary</strong></td>
+                        <td><strong>{{ semester_data.total_credits }}</strong></td>
+                        <td><strong>Total Credits</strong></td>
+                        <td colspan="2">
+                            <strong>CGPA: {{ semester_data.sgpa|floatformat:2 }}</strong>
+                            <br>
+                            <strong>
+                                Letter Grade: 
+                                <span class="badge 
+                                    {% if semester_data.sgpa >= 4.0 %}bg-success
+                                    {% elif semester_data.sgpa >= 3.75 %}bg-success
+                                    {% elif semester_data.sgpa >= 3.50 %}bg-success
+                                    {% elif semester_data.sgpa >= 3.25 %}bg-warning
+                                    {% elif semester_data.sgpa >= 3.00 %}bg-warning
+                                    {% elif semester_data.sgpa >= 2.75 %}bg-warning
+                                    {% elif semester_data.sgpa >= 2.50 %}bg-info
+                                    {% elif semester_data.sgpa >= 2.25 %}bg-info
+                                    {% elif semester_data.sgpa >= 2.00 %}bg-info
+                                    {% else %}bg-danger{% endif %}">
+                                    {% if semester_data.sgpa >= 4.0 %}
+                                        A+
+                                    {% elif semester_data.sgpa >= 3.75 %}
+                                        A
+                                    {% elif semester_data.sgpa >= 3.50 %}
+                                        A-
+                                    {% elif semester_data.sgpa >= 3.25 %}
+                                        B+
+                                    {% elif semester_data.sgpa >= 3.00 %}
+                                        B
+                                    {% elif semester_data.sgpa >= 2.75 %}
+                                        B-
+                                    {% elif semester_data.sgpa >= 2.50 %}
+                                        C+
+                                    {% elif semester_data.sgpa >= 2.25 %}
+                                        C
+                                    {% elif semester_data.sgpa >= 2.00 %}
+                                        D
+                                    {% else %}
+                                        F
+                                    {% endif %}
+                                </span>
+                            </strong>
+                        </td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle me-2"></i>No results found for this student.
+</div>
+{% endfor %}
+
+<!-- Overall CGPA Calculation -->
+{% if semesters %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="card-title">Overall Academic Summary</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <strong>Total Semesters:</strong> {{ semesters|length }}
+            </div>
+            <div class="col-md-4">
+                <strong>Total Credits:</strong> {{ total_credits }}
+            </div>
+            <div class="col-md-4">
+                <strong>CGPA:</strong> 
+                <span class="badge bg-success">{{ cgpa|floatformat:2 }}</span>
+                <br>
+                <strong>
+                    Letter Grade: 
+                    <span class="badge 
+                        {% if cgpa >= 4.0 %}bg-success
+                        {% elif cgpa >= 3.75 %}bg-success
+                        {% elif cgpa >= 3.50 %}bg-success
+                        {% elif cgpa >= 3.25 %}bg-warning
+                        {% elif cgpa >= 3.00 %}bg-warning
+                        {% elif cgpa >= 2.75 %}bg-warning
+                        {% elif cgpa >= 2.50 %}bg-info
+                        {% elif cgpa >= 2.25 %}bg-info
+                        {% elif cgpa >= 2.00 %}bg-info
+                        {% else %}bg-danger{% endif %}">
+                        {% if cgpa >= 4.0 %}
+                            A+
+                        {% elif cgpa >= 3.75 %}
+                            A
+                        {% elif cgpa >= 3.50 %}
+                            A-
+                        {% elif cgpa >= 3.25 %}
+                            B+
+                        {% elif cgpa >= 3.00 %}
+                            B
+                        {% elif cgpa >= 2.75 %}
+                            B-
+                        {% elif cgpa >= 2.50 %}
+                            C+
+                        {% elif cgpa >= 2.25 %}
+                            C
+                        {% elif cgpa >= 2.00 %}
+                            D
+                        {% else %}
+                            F
+                        {% endif %}
+                    </span>
+                </strong>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="mt-3">
+    <a href="{% url 'manage_student_results' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Students List
+    </a>
+</div>
+
+<!-- Debug Information -->
+<div class="mt-4 card border-info">
+    <div class="card-header bg-info">
+        <h6 class="card-title mb-0">System Information</h6>
+    </div>
+    <div class="card-body">
+        <p><strong>Grade Scale Records:</strong> {{ grade_scale_count }}</p>
+        <p><strong>Student:</strong> {{ student.name }} (ID: {{ student.id }})</p>
+        <p><strong>Total Results:</strong> {{ total_results }}</p>
+        <p><strong>CGPA Calculated:</strong> {{ cgpa|floatformat:2 }}</p>
+    </div>
+</div>
+
+{% endblock %}

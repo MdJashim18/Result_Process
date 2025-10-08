@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Add Result for {{ student.name }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="course">Course</label>
+                                <select name="course" id="course" class="form-control" required>
+                                    <option value="">Select Course</option>
+                                    {% for course in courses %}
+                                    <option value="{{ course.id }}">{{ course.course_name }} ({{ course.course_code }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group mb-3">
+                                <label for="semester">Semester</label>
+                                <select name="semester" id="semester" class="form-control" required>
+                                    <option value="">Select Semester</option>
+                                    {% for i in "12345678" %}
+                                    <option value="{{ forloop.counter }}">Semester {{ forloop.counter }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group mb-3">
+                                <label for="year">Year</label>
+                                <select name="year" id="year" class="form-control" required>
+                                    <option value="">Select Year</option>
+                                    {% with years="2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030" %}
+                                        {% for year in years.split %}
+                                            <option value="{{ year }}" {% if year == current_year|stringformat:"s" %}selected{% endif %}>{{ year }}</option>
+                                        {% endfor %}
+                                    {% endwith %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <!-- <div class="form-group mb-3">
+                                <label for="grade_point">Grade Point (0.00 - 4.00)</label>
+                                <input type="number" name="grade_point" id="grade_point" class="form-control" 
+                                       min="0" max="4" step="0.01" required>
+                                <small class="form-text text-muted">Enter grade point between 0.00 to 4.00</small>
+                            </div> -->
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Grade Scale Reference</label>
+                                <div class="bg-light p-2 rounded">
+                                    <small>
+                                        A: 4.00 | A-: 3.70 | B+: 3.30 | B: 3.00 | B-: 2.70<br>
+                                        C+: 2.30 | C: 2.00 | D: 1.00 | F: 0.00
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group text-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Result
+                        </button>
+                        <a href="{% url 'manage_student_results_view' student.id %}" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Populate year dropdown using JavaScript instead of template filter
+    const yearSelect = document.getElementById('year');
+    const currentYear = new Date().getFullYear();
+    const years = [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030];
+    
+    years.forEach(year => {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        if (year === currentYear) {
+            option.selected = true;
+        }
+        yearSelect.appendChild(option);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            {% if is_admin %}All Committee Assignments{% else %}Exam Committee Dashboard{% endif %}
+        </h2>
+        {% if is_admin %}
+            <p class="text-muted">Admin View - All Committee Assignments</p>
+        {% else %}
+            <p class="text-muted">Welcome, {{ teacher.name }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">
+                    {% if is_admin %}All Committee Assignments{% else %}My Committee Assignments{% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if committees %}
+                <div class="list-group">
+                    {% for committee in committees %}
+                    <div class="list-group-item">
+                        <h6 class="mb-1">{{ committee.dept.dept_name }}</h6>
+                        <small>Teacher: {{ committee.teacher.name }}</small><br>
+                        <small>Semester: {{ committee.semester }}, Year: {{ committee.year }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No committee assignments found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">
+                    {% if is_admin %}All Courses{% else %}My Courses{% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if courses %}
+                <div class="list-group">
+                    {% for course in courses %}
+                    <div class="list-group-item">
+                        <h6 class="mb-1">{{ course.course_name }}</h6>
+                        <small>{{ course.course_type }} - {{ course.credit }} Credits</small>
+                        <br>
+                        <small>Teacher: {{ course.teacher.name|default:"Not assigned" }}</small><br>
+                        <small>Semester: {{ course.semester }}, Year: {{ course.year }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No courses found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

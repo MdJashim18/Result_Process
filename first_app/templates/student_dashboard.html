@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            {% if is_admin %}Student Management Dashboard{% else %}Student Dashboard{% endif %}
+        </h2>
+        
+        {% if is_admin %}
+        <!-- Admin View -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4>Student Management Overview</h4>
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="mb-0">Total Students</h6>
+                            <h4 class="mt-2 text-primary">{{ total_students }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="mb-0">Total Courses</h6>
+                            <h4 class="mt-2 text-success">{{ total_courses }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">Recent Results</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_results %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Grade</th>
+                                <th>Semester</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in recent_results %}
+                            <tr>
+                                <td>{{ result.student.name }}</td>
+                                <td>{{ result.course.course_name }}</td>
+                                <td>
+                                    <span class="badge bg-{% if result.course_grade == 'F' %}danger{% else %}success{% endif %}">
+                                        {{ result.course_grade }}
+                                    </span>
+                                </td>
+                                <td>Sem {{ result.semester }}/{{ result.year }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No results available.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% else %}
+        <!-- Student View -->
+        <!-- Only show student content if student object exists -->
+        {% if student %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h4>Welcome, {{ student.name }}</h4>
+                        <p class="text-muted">{{ student.registration }} | {{ student.dept.dept_name }}</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="bg-primary text-white p-3 rounded">
+                            <h5 class="mb-0">CGPA: {{ cgpa }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add more student-specific content here -->
+        {% else %}
+        <div class="alert alert-warning">
+            <h5>Student Profile Not Found</h5>
+            <p>Please contact the administrator to set up your student profile.</p>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
